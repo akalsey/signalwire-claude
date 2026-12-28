@@ -159,13 +159,13 @@ Each voice performs, translates, or removes the markup:
 
 - Performed as written: ElevenLabs voices on the `eleven_v3`, `eleven_v4`, or `eleven_v4_turbo` model.
 - Translated: Cartesia voices turn a direction into the closest Cartesia emotion, or drop it when none is close. They turn a laugh into Cartesia laughter and drop other sounds. Cartesia translates markup only when `params.speech_markup` is `true`.
-- Removed before speaking: every other voice, including ElevenLabs voices on any other model.
+- Removed before speaking: every other voice, including ElevenLabs voices on any other model. With markup on, this includes the Groq and Inworld tags in the table above.
 
 A listed sound can also be written in angle brackets or parentheses, such as `<laugh>` or `(laughs)`. The list is on `/docs/swml/reference/calling/ai/params`. Any capitalization or word form matches. Double brackets, an unclosed bracket, and bracketed text over 80 characters are not markup.
 
 Transcripts SignalWire sends, such as the call log and post-prompt data, show each reply without the markup. Text from a SWAIG `say` action or a filler is handled the same way. With speech markup off, bracketed text reaches the voice as written and shows in transcripts.
 
-`languages[].auto_emotion` turns speech markup on for the whole call unless `params.speech_markup` is set, which takes precedence. Setting it on any one language entry turns markup on for every language. It sets no emotion itself. Prefer `params.speech_markup`. With `auto_emotion` alone, Cartesia voices are sent the markup untranslated. With markup on, the first direction in a reply overrides `languages[].params.emotion`.
+`languages[].auto_emotion` turns speech markup on for the whole call unless `params.speech_markup` is set, which takes precedence. Setting it on any one language entry turns markup on for every language. It sets no emotion itself. Prefer `params.speech_markup`. With `auto_emotion` alone, Cartesia voices are sent the markup untranslated. With `params.speech_markup` on, the first direction in a reply overrides `languages[].params.emotion`.
 
 Source: `/docs/swml/reference/calling/ai/params` and `/docs/swml/reference/calling/ai/languages`.
 
