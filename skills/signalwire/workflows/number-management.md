@@ -36,7 +36,7 @@ response = requests.get(
     auth=HTTPBasicAuth(project_id, api_token),
     params={
         "areacode": "555",
-        "limit": 10
+        "max_results": 10
     }
 )
 
@@ -58,8 +58,8 @@ response = requests.get(
     auth=HTTPBasicAuth(project_id, api_token),
     params={
         "city": "New York",
-        "state": "NY",
-        "limit": 10
+        "region": "NY",
+        "max_results": 10
     }
 )
 ```
@@ -71,8 +71,8 @@ response = requests.get(
     f"{space_url}/api/relay/rest/phone_numbers/search",
     auth=HTTPBasicAuth(project_id, api_token),
     params={
-        "toll_free": True,
-        "limit": 10
+        "number_type": "toll-free",
+        "max_results": 10
     }
 )
 ```
@@ -80,12 +80,11 @@ response = requests.get(
 ### Search Parameters
 
 - **areacode**: 3-digit area code
-- **city**: City name
-- **state**: 2-letter state code (US)
-- **country**: 2-letter country code (default: US)
-- **toll_free**: `true` for toll-free numbers
+- **city**: City name (must be used with `region`)
+- **region**: 2-letter region/state code (US)
+- **number_type**: `local`, `tollfree`, or `toll-free` (default: `local`)
 - **contains**: Pattern to match in number (e.g., "1234")
-- **limit**: Max results (default: 10)
+- **max_results**: Max results (default: 50)
 
 ## Purchasing Numbers
 
@@ -102,7 +101,7 @@ POST https://{space}.signalwire.com/api/relay/rest/phone_numbers
 search_response = requests.get(
     f"{space_url}/api/relay/rest/phone_numbers/search",
     auth=HTTPBasicAuth(project_id, api_token),
-    params={"areacode": "555", "limit": 1}
+    params={"areacode": "555", "max_results": 1}
 )
 
 available_number = search_response.json()["data"][0]["e164"]
@@ -141,7 +140,7 @@ async function purchaseNumber() {
     `${spaceUrl}/api/relay/rest/phone_numbers/search`,
     {
       auth: { username: projectId, password: apiToken },
-      params: { areacode: '555', limit: 1 }
+      params: { areacode: '555', max_results: 1 }
     }
   );
 
@@ -186,23 +185,21 @@ response = requests.put(
     f"{space_url}/api/relay/rest/phone_numbers/{number_sid}",
     auth=HTTPBasicAuth(project_id, api_token),
     json={
-        # call_request_* applies when call_handler is laml_webhooks
-        "call_handler": "laml_webhooks",
-        "call_request_url": "https://example.com/swml",
-        "call_request_method": "GET",
-        "call_fallback_url": "https://example.com/fallback",
-        "call_status_callback_url": "https://example.com/call-status"
+        # call_relay_script_url applies when call_handler is relay_script
+        "call_handler": "relay_script",
+        "call_relay_script_url": "https://example.com/swml",
+        "call_fallback_url": "https://example.com/fallback"
     }
 )
 ```
 
 #### Configuration Parameters
 
-- **call_handler**: Handler for inbound calls (`laml_webhooks` for URL-based SWML/CXML)
-- **call_request_url**: SWML endpoint for incoming calls
-- **call_request_method**: HTTP method (`GET` or `POST`)
+- **call_handler**: Handler for inbound calls (`relay_script` for a URL that returns SWML, `laml_webhooks` for a URL that returns cXML)
+- **call_relay_script_url**: URL that returns SWML, used with `relay_script`. SignalWire sends it a POST
+- **call_request_url**, **call_request_method**: URL that returns cXML and its HTTP method (`GET` or `POST`), used with `laml_webhooks`
 - **call_fallback_url**: Backup URL if primary fails
-- **call_status_callback_url**: Webhook for call status updates
+- **call_status_callback_url**: Webhook for call status updates, used with `laml_webhooks`
 
 #### Via Dashboard
 
@@ -257,8 +254,8 @@ response = requests.put(
     f"{space_url}/api/relay/rest/phone_numbers/{number_sid}",
     auth=HTTPBasicAuth(project_id, api_token),
     json={
-        "relay_context": "office",  # Your Relay app context
-        "relay_application": "main_ivr"
+        "call_handler": "relay_context",
+        "call_relay_context": "office"  # Your Relay app context
     }
 )
 ```
@@ -307,12 +304,10 @@ def configure_business_number(number_sid):
     config = {
         "name": "Main Business Line",
 
-        # Voice configuration. call_request_* applies when call_handler is laml_webhooks.
-        "call_handler": "laml_webhooks",
-        "call_request_url": "https://api.example.com/swml/main-menu",
-        "call_request_method": "GET",
+        # Voice configuration. call_relay_script_url applies when call_handler is relay_script.
+        "call_handler": "relay_script",
+        "call_relay_script_url": "https://api.example.com/swml/main-menu",
         "call_fallback_url": "https://api.example.com/swml/fallback",
-        "call_status_callback_url": "https://api.example.com/webhooks/call-status",
 
         # Messaging configuration. message_request_* applies when message_handler is laml_webhooks.
         "message_handler": "laml_webhooks",
@@ -459,10 +454,10 @@ response = requests.get(
 number = response.json()
 capabilities = number['capabilities']
 
-print(f"Voice: {capabilities.get('voice')}")
-print(f"SMS: {capabilities.get('sms')}")
-print(f"MMS: {capabilities.get('mms')}")
-print(f"Fax: {capabilities.get('fax')}")
+print(f"Voice: {'voice' in capabilities}")
+print(f"SMS: {'sms' in capabilities}")
+print(f"MMS: {'mms' in capabilities}")
+print(f"Fax: {'fax' in capabilities}")
 ```
 
 ### Capability Types
@@ -484,7 +479,7 @@ def purchase_numbers(area_code, count):
     search_response = requests.get(
         f"{space_url}/api/relay/rest/phone_numbers/search",
         auth=HTTPBasicAuth(project_id, api_token),
-        params={"areacode": area_code, "limit": count}
+        params={"areacode": area_code, "max_results": count}
     )
 
     available = search_response.json().get("data", [])
@@ -534,8 +529,8 @@ def configure_all_numbers(config):
 
 # Configure all numbers with same settings
 configure_all_numbers({
-    "call_handler": "laml_webhooks",
-    "call_request_url": "https://example.com/swml",
+    "call_handler": "relay_script",
+    "call_relay_script_url": "https://example.com/swml",
     "message_handler": "laml_webhooks",
     "message_request_url": "https://example.com/incoming-sms"
 })
@@ -580,31 +575,6 @@ Different countries have different requirements:
 - **Canada**: Similar to US
 - **Other regions**: Check specific requirements in Dashboard
 
-### Number Verification
-
-Some carriers require ownership verification:
-
-```python
-# Initiate verification
-response = requests.post(
-    f"{space_url}/api/relay/rest/phone_numbers/{number_sid}/verify",
-    auth=HTTPBasicAuth(project_id, api_token),
-    json={
-        "verification_type": "sms",  # or "voice"
-        "phone_number": "+15559876543"  # Number to receive code
-    }
-)
-
-# Submit verification code
-verify_response = requests.put(
-    f"{space_url}/api/relay/rest/phone_numbers/{number_sid}/verify",
-    auth=HTTPBasicAuth(project_id, api_token),
-    json={
-        "verification_code": "123456"
-    }
-)
-```
-
 ## Monitoring & Analytics
 
 ### Number Usage Tracking
@@ -646,8 +616,8 @@ def get_number_usage(number_sid):
 ### Common Issues
 
 **Number not receiving calls**:
-- Check call_request_url is accessible via HTTPS
-- Verify call_request_url returns valid SWML
+- Check `call_handler` matches what the URL returns: `relay_script` for SWML, `laml_webhooks` for cXML
+- Check call_relay_script_url is accessible via HTTPS and returns valid SWML
 - Check Dashboard logs for errors
 
 **SMS not working**:
@@ -756,15 +726,21 @@ print(f"Campaign created: {campaign_id}")
 
 ```python
 # Associate phone number with campaign
-response = requests.put(
+number_response = requests.get(
     f"{space_url}/api/relay/rest/phone_numbers/{number_sid}",
+    auth=HTTPBasicAuth(project_id, api_token)
+)
+phone_number = number_response.json()["number"]
+
+response = requests.post(
+    f"{space_url}/api/relay/rest/registry/beta/campaigns/{campaign_id}/orders",
     auth=HTTPBasicAuth(project_id, api_token),
     json={
-        "messaging_campaign_id": campaign_id
+        "phone_numbers": [phone_number]
     }
 )
 
-if response.status_code == 200:
+if response.status_code == 201:
     print(f"Number associated with campaign")
 else:
     print(f"Error: {response.text}")
@@ -833,13 +809,13 @@ def verify_number_capabilities(number_sid):
     )
 
     number = response.json()
-    capabilities = number.get('capabilities', {})
+    capabilities = number.get('capabilities', [])
 
     return {
-        'voice': capabilities.get('voice', False),
-        'sms': capabilities.get('sms', False),
-        'mms': capabilities.get('mms', False),
-        'fax': capabilities.get('fax', False),
+        'voice': 'voice' in capabilities,
+        'sms': 'sms' in capabilities,
+        'mms': 'mms' in capabilities,
+        'fax': 'fax' in capabilities,
         'number': number.get('number'),
         'type': number.get('number_type')  # longcode, toll-free
     }
@@ -863,7 +839,7 @@ def setup_business_number(phone_number, campaign_id=None):
     search_response = requests.get(
         f"{space_url}/api/relay/rest/phone_numbers/search",
         auth=HTTPBasicAuth(project_id, api_token),
-        params={"contains": phone_number[-4:], "limit": 1}
+        params={"contains": phone_number[-4:], "max_results": 1}
     )
 
     if not search_response.json().get("data"):
@@ -881,16 +857,14 @@ def setup_business_number(phone_number, campaign_id=None):
 
     number_sid = purchase_response.json()["id"]
 
-    # Configure voice. call_request_* applies when call_handler is laml_webhooks.
+    # Configure voice. call_relay_script_url applies when call_handler is relay_script.
     requests.put(
         f"{space_url}/api/relay/rest/phone_numbers/{number_sid}",
         auth=HTTPBasicAuth(project_id, api_token),
         json={
             "name": "Main Business Line",
-            "call_handler": "laml_webhooks",
-            "call_request_url": "https://yourserver.com/swml/main-menu",
-            "call_request_method": "GET",
-            "call_status_callback_url": "https://yourserver.com/call-status"
+            "call_handler": "relay_script",
+            "call_relay_script_url": "https://yourserver.com/swml/main-menu"
         }
     )
 
@@ -901,15 +875,19 @@ def setup_business_number(phone_number, campaign_id=None):
         "message_request_method": "POST"
     }
 
-    # Associate with campaign if provided
-    if campaign_id:
-        config["messaging_campaign_id"] = campaign_id
-
     requests.put(
         f"{space_url}/api/relay/rest/phone_numbers/{number_sid}",
         auth=HTTPBasicAuth(project_id, api_token),
         json=config
     )
+
+    # Associate with campaign if provided
+    if campaign_id:
+        requests.post(
+            f"{space_url}/api/relay/rest/registry/beta/campaigns/{campaign_id}/orders",
+            auth=HTTPBasicAuth(project_id, api_token),
+            json={"phone_numbers": [phone_number]}
+        )
 
     # Register E911 address
     address_response = requests.post(
@@ -948,7 +926,7 @@ def configure_number_pool(area_code, count, campaign_id):
     search_response = requests.get(
         f"{space_url}/api/relay/rest/phone_numbers/search",
         auth=HTTPBasicAuth(project_id, api_token),
-        params={"areacode": area_code, "limit": count}
+        params={"areacode": area_code, "max_results": count}
     )
 
     numbers = search_response.json().get("data", [])[:count]
@@ -969,7 +947,7 @@ def configure_number_pool(area_code, count, campaign_id):
 
 ## Next Steps
 
-- [Inbound Call Handling](inbound-call-handling.md) - Configure call_request_url with SWML
+- [Inbound Call Handling](inbound-call-handling.md) - Configure call_relay_script_url with SWML
 - [Messaging](messaging.md) - Configure message_request_url webhooks and campaigns
 - [Webhooks & Events](webhooks-events.md) - Handle status callbacks
 - [Outbound Calling](outbound-calling.md) - Use numbers for outbound calls
