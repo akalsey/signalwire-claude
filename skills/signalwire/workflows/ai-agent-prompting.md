@@ -676,7 +676,7 @@ Use this data to:
 
 **Solutions:**
 1. Use SWAIG functions for all data lookup
-2. Route unknown requests through a fallback tool that gives the caller a next step instead of shrugging. See the Fallback Pattern in [ai-agent-patterns.md](ai-agent-patterns.md).
+2. Route unknown requests through a fallback tool that gives the caller a next step instead of shrugging, and tell the model in the prompt to call that tool when none of its other functions covers the request. See the [Fallback Pattern](ai-agent-patterns.md#fallback-pattern).
 3. Use DataSphere for knowledge base
 4. Reduce temperature/top_p settings
 
