@@ -23,7 +23,7 @@ The `url` is the full URL SignalWire requested, including any query string. Thre
 | `X-Signalwire-Signature` | HMAC-SHA1, hex | Every signed request |
 | `X-Signalwire-SHA256-Signature` | HMAC-SHA256, hex | Every signed request |
 
-Every signed request carries both headers, computed with the same key over the same string.
+Every signed request carries both headers, computed with the same key over the same string. Compatibility API (cXML) callbacks are signed too, but in a different format; see `/docs/compatibility-api/guides/webhook-security`.
 
 ### What is signed, and what is not
 
@@ -31,7 +31,7 @@ There is no setting to enable signing.
 
 **Signed:** every POST SignalWire makes to fetch a SWML document from a URL you control — the initial fetch, the fallback fetch, and `execute` or `transfer` operations pointing at external URLs, on both the call and messaging sides. Also signed: the Dashboard test request to a URL you enter; status callbacks (the `status_url` of `record_call`, the `call_state_url` of `connect`, and the call, conference, queue, message, and recording status callbacks of Relay Applications and the REST API); 10DLC status callbacks; and the `pay` request to `payment_connector_url`.
 
-The same headers are on every request an AI agent makes:
+The same headers are on these AI agent requests:
 
 | Request | Notes |
 |---------|-------|

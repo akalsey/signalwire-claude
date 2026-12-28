@@ -437,7 +437,7 @@ signature = hex( HMAC( signing_key, url + raw_body ) )
 | `X-Signalwire-Signature` | HMAC-SHA1, hex | Every signed request |
 | `X-Signalwire-SHA256-Signature` | HMAC-SHA256, hex | Every signed request |
 
-Every signed request carries both headers.
+Every signed request carries both headers. Compatibility API (cXML) callbacks are signed too, but in a different format; see `/docs/compatibility-api/guides/webhook-security`.
 
 **Not every request is signed.** See [Request Signing](ai-agent-security.md#request-signing) in the security workflow for what is covered, what is not, and the three mistakes that make a valid signature look invalid.
 
